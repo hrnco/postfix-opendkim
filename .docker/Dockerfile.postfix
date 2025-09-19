@@ -1,0 +1,19 @@
+FROM alpine:3.20
+
+RUN apk add --no-cache postfix postfix-pcre ca-certificates tzdata
+
+ENV PF_HOSTNAME=mail.example.com \
+    PF_ORIGIN=example.com \
+    PF_HELO=mail.example.com \
+    PF_MYNETWORKS="127.0.0.0/8 [::1]/128 172.16.0.0/12 10.0.0.0/8" \
+    PF_TLS_LEVEL=may \
+    PF_DEBUG=0
+
+COPY .docker/entrypoint-postfix.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+EXPOSE 25
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=5 CMD nc -z 127.0.0.1 25 || exit 1
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

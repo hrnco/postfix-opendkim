@@ -1,0 +1,35 @@
+services:
+
+  postfix:
+    build:
+      context: .
+      dockerfile: ../.docker/Dockerfile.postfix
+    container_name: postfix
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HOST_PORT:-11125}:25"
+    networks: [mailnet]
+    env_file:
+      - .env
+    depends_on:
+      opendkim:
+        condition: service_healthy
+
+  opendkim:
+    build:
+      context: .
+      dockerfile: ../.docker/Dockerfile.opendkim
+    container_name: opendkim
+    restart: unless-stopped
+    networks: [mailnet]
+    env_file:
+      - .env
+    volumes:
+      - ./config/dkim/keys:/etc/opendkim/keys
+      - ./config/dkim/keys:/keys-ro:ro
+    expose:
+      - "8891"
+
+networks:
+  mailnet:
+    driver: bridge
