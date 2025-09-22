@@ -63,8 +63,6 @@ This ensures:
 ```bash
 services:
 
-services:
-
   postfix:
     image: hrnco/postfix
     container_name: postfix
@@ -156,6 +154,4 @@ echo "This is a test message from the SMTP server."
 echo "."
 echo "QUIT"
 ) | nc localhost 11125
-yaml
-Copy code
 ```
